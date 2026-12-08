@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Poupança do grupo</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f4fa;--card:#fff;--ink:#11142b;--mut:#6a6f8c;--line:#e6e8f2;--soft:#eef0fb;--blue:#2440e0;--gold:#f6b21a;--good:#13805b;--bad:#d13b3b}
+@media (prefers-color-scheme:dark){:root{--bg:#0b0e1f;--card:#141934;--ink:#eef0fa;--mut:#9aa0c0;--line:#262c4d;--soft:#1c2243;--good:#3fd09b;--bad:#ff7d7d}}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:16px 16px calc(92px + env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.15rem;letter-spacing:-.01em}
+.coin{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 4px #fbd36b,inset 0 0 0 5px #c98a00;flex:none}
+.coin.s{width:15px;height:15px;box-shadow:inset 0 0 0 3px #fbd36b,inset 0 0 0 4px #c98a00}
+.acts{display:flex;gap:8px}
+.btn{padding:10px 18px;border-radius:99px;background:var(--card);border:1px solid var(--line);font-weight:600}
+.btn.p{background:var(--blue);border-color:var(--blue);color:#fff}
+.grid{display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+.card+.card{margin-top:16px}
+h2{font-size:1.05rem;font-weight:800;margin-bottom:8px}
+.hero{background:var(--blue);color:#fff;border-radius:28px;padding:26px 22px}
+.hero .lbl{opacity:.8;font-size:.95rem}
+.big{font-size:clamp(2.9rem,11vw,4.2rem);font-weight:800;letter-spacing:-.035em;line-height:1.05;margin:4px 0 14px}
+.hero .sub{display:flex;flex-wrap:wrap;gap:6px 18px;opacity:.9;font-size:.9rem}
+.hoje{display:flex;align-items:center;gap:10px;margin-top:18px;padding:12px 14px;border-radius:16px;background:rgba(255,255,255,.14);font-size:.92rem}
+.pp{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}
+.pp:first-of-type{border-top:0}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:#fff;font-weight:800;background:var(--c)}
+.pp small,.it small{display:block;color:var(--mut);font-size:.82rem}
+.pp .r{text-align:right}
+.bar{height:5px;border-radius:9px;background:var(--soft);margin-top:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--c);border-radius:9px}
+.chip{display:inline-block;margin-top:3px;font-size:.75rem;font-weight:600;padding:2px 9px;border-radius:99px}
+.chip.bad{color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,transparent)}
+.chip.good{color:var(--good);background:color-mix(in srgb,var(--good) 14%,transparent)}
+.nav{display:flex;justify-content:space-between;align-items:center;margin:6px 0 12px}
+.nav button{width:38px;height:38px;border-radius:50%;background:var(--soft);font-size:1.2rem}
+.nav b{text-transform:capitalize}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal .h{font-size:.75rem;color:var(--mut);padding-bottom:2px}
+.d{aspect-ratio:1;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.88rem}
+.d.we{color:var(--mut);opacity:.55}
+.d.due{background:var(--soft);font-weight:600}
+.d.hj{box-shadow:0 0 0 2px var(--blue)}
+.d.v{visibility:hidden}
+.it{display:grid;grid-template-columns:40px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.it:first-of-type{border-top:0}
+.it .av{width:40px;height:40px;font-size:.95rem}
+.it .v{font-weight:800;text-align:right;white-space:nowrap}
+.pos{color:var(--good)}.neg{color:var(--bad)}
+.cut{opacity:.45;text-decoration:line-through}
+.x{color:var(--bad);margin-left:6px;padding:4px 8px;font-size:.9rem}
+.empty{color:var(--mut);padding:6px 0}
+.tabbar{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:5}
+.tabbar button{flex:1;padding:10px 4px;border-radius:14px;font-weight:600;color:var(--mut)}
+.tabbar button.on{background:var(--soft);color:var(--blue)}
+@media (prefers-color-scheme:dark){.tabbar button.on{color:#9db0ff}}
+.tab{display:none}.tab.on{display:block}
+@media (min-width:900px){
+ .wrap{padding:28px 24px 48px}
+ .tabbar{display:none}
+ .tab{display:block}
+ .grid{grid-template-columns:5fr 7fr;align-items:start}
+ #tResumo{grid-row:1/3}
+ #tResumo{position:sticky;top:20px}
+}
+dialog{border:0;border-radius:24px;padding:22px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink);margin:auto}
+dialog::backdrop{background:rgba(8,10,30,.55)}
+@media (max-width:600px){dialog{margin:auto auto 0;width:100%;border-radius:24px 24px 0 0;padding-bottom:calc(22px + env(safe-area-inset-bottom))}}
+.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.dh button{font-size:1.3rem;color:var(--mut);padding:2px 8px}
+form{display:grid;gap:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-size:.82rem;color:var(--mut);display:block;margin-bottom:4px}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.seg{display:flex;background:var(--soft);border-radius:99px;padding:4px;margin-bottom:14px}
+.seg button{flex:1;padding:8px;border-radius:99px;font-weight:600;color:var(--mut)}
+.seg button.on{background:var(--card);color:var(--ink)}
+.err{color:var(--bad);font-size:.9rem;min-height:1.2em}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><span class="coin"></span>Poupança do grupo</div>
+    <div class="acts">
+      <button class="btn" id="btnLogin">Entrar</button>
+      <button class="btn p hide" id="btnAdmin">Registar</button>
+      <button class="btn hide" id="btnSair">Sair</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="tab on" id="tResumo">
+      <div class="hero">
+        <div class="lbl">Total guardado</div>
+        <div class="big" id="total">0</div>
+        <div class="sub" id="totalSub"></div>
+        <div class="hoje" id="hoje"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h2>Cada um</h2>
+        <div id="pessoas"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tCal">
+      <div class="card">
+        <h2>Cobrança diária</h2>
+        <p class="empty" id="cobInfo" style="padding:0 0 8px"></p>
+        <div class="nav"><button id="mPrev" aria-label="Mês anterior">‹</button><b id="mTitulo"></b><button id="mNext" aria-label="Próximo mês">›</button></div>
+        <div class="cal" id="cal"></div>
+        <div id="saldos" style="margin-top:16px"></div>
+      </div>
+    </section>
+
+    <section class="tab" id="tHist">
+      <div class="card">
+        <h2>Histórico</h2>
+        <div id="hist"></div>
+      </div>
+      <div class="card">
+        <h2>Registo de alterações</h2>
+        <div id="registo"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button class="on" data-t="tResumo">Resumo</button>
+  <button data-t="tCal">Calendário</button>
+  <button data-t="tHist">Histórico</button>
+</nav>
+
+<dialog id="dlgLogin">
+  <div class="dh"><h2 style="margin:0">Entrar</h2><button data-close aria-label="Fechar">✕</button></div>
+  <form id="loginForm">
+    <div><label for="email">Nome de usuário</label><input id="email" required autocomplete="username" autocapitalize="none" pattern="[A-Za-z0-9._\-]+"></div>
+    <div><label for="senha">Senha</label><input type="password" id="senha" required autocomplete="current-password"></div>
+    <div class="err" id="loginErr"></div>
+    <button class="btn p">Entrar</button>
+  </form>
+</dialog>
+
+<dialog id="dlgAdmin">
+  <div class="dh"><h2 style="margin:0">Tesoureiro</h2><button data-close aria-label="Fechar">✕</button></div>
+  <div class="seg"><button class="on" data-f="addForm">Movimento</button><button data-f="cfgForm">Cobrança</button></div>
+  <form id="addForm">
+    <div class="g2">
+      <div><label for="nome">Quem</label><select id="nome"></select></div>
+      <div><label for="tipo">Tipo</label><select id="tipo"><option value="deposito">Depósito (pôs)</option><option value="retirada">Retirada (tirou)</option></select></div>
+    </div>
+    <div class="g2">
+      <div><label for="valor">Valor</label><input type="number" id="valor" min="0.01" step="0.01" inputmode="decimal" required></div>
+      <div><label for="data">Data</label><input type="date" id="data" required></div>
+    </div>
+    <div><label for="nota">Nota (opcional)</label><input id="nota" maxlength="80"></div>
+    <button class="btn p">Guardar movimento</button>
+  </form>
+  <form id="cfgForm" class="hide">
+    <div class="g2">
+      <div><label for="inicio">Começa no dia</label><input type="date" id="inicio" required></div>
+      <div><label for="diaria">Valor por dia</label><input type="number" id="diaria" min="0" step="0.01" value="10" required></div>
+    </div>
+    <button class="btn p">Guardar cobrança</button>
+  </form>
+  <button class="btn hide" id="btnImport" style="width:100%;margin-top:14px">Carregar histórico inicial</button>
+</dialog>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ===== CONFIG DO FIREBASE ===== */
+const firebaseConfig = {
+  apiKey: "AIzaSyDsiFysVd2jAMy_pS2MtzCywFLBco2UWYw",
+  authDomain: "poupanca-grupo.firebaseapp.com",
+  projectId: "poupanca-grupo",
+  storageBucket: "poupanca-grupo.firebasestorage.app",
+  messagingSenderId: "862359504558",
+  appId: "1:862359504558:web:1e03122b1f29d78856cf3f"
+};
+
+const NOMES = ["Yuran", "Anselmo", "Araújo", "Paulo", "Naira"];
+const CORES = ["#2440e0", "#e0552b", "#13805b", "#a23ad1", "#c98a00"];
+const MOEDA = "MT";
+const HIST = [
+  ["2026-08-12","Yuran",100],["2026-08-12","Anselmo",60],["2026-08-12","Araújo",70],["2026-08-12","Paulo",50],["2026-08-12","Naira",50],
+  ["2026-08-29","Yuran",200],["2026-08-29","Anselmo",100],["2026-08-29","Araújo",140],["2026-08-29","Paulo",100],
+  ["2026-09-11","Araújo",140],["2026-09-11","Paulo",100],
+  ["2026-10-06","Yuran",100],
+  ["2026-10-08","Naira",100]
+];
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app), db = getFirestore(app);
+const $ = id => document.getElementById(id);
+const fmt = n => Number(n || 0).toLocaleString("pt-PT", { maximumFractionDigits: 2 }) + " " + MOEDA;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const par = s => { const [a,b,c] = s.split("-").map(Number); return new Date(a, b-1, c); };
+const br = s => s.split("-").reverse().join("/");
+const util = d => d.getDay() % 6 !== 0;
+const reg = texto => addDoc(collection(db, "registo"), { texto, criadoEm: serverTimestamp() });
+const av = n => { const i = Math.max(0, NOMES.indexOf(n)); return `<div class="av" style="--c:${CORES[i % 5]}">${esc(n[0])}</div>`; };
+
+let logado = false, movs = [], logs = [], cfg = { inicio: "", diaria: 10 };
+let mes = new Date(); mes.setDate(1);
+
+$("nome").innerHTML = NOMES.map(n => `<option>${esc(n)}</option>`).join("");
+$("data").value = iso(new Date());
+
+function diasCobrados() {
+  if (!cfg.inicio) return 0;
+  const h = new Date(); h.setHours(0,0,0,0);
+  let n = 0;
+  for (let d = par(cfg.inicio); d <= h; d.setDate(d.getDate() + 1)) if (util(d)) n++;
+  return n;
+}
+
+function render() {
+  const ativos = movs.filter(m => !m.anulado);
+  const soma = a => a.reduce((s, m) => s + Number(m.valor), 0);
+  const dep = soma(ativos.filter(m => m.tipo === "deposito")), ret = soma(ativos.filter(m => m.tipo === "retirada"));
+  $("total").textContent = fmt(dep - ret);
+  $("totalSub").innerHTML = `<span>Depositado <b>${fmt(dep)}</b></span><span>Retirado <b>${fmt(ret)}</b></span>`;
+
+  const dias = diasCobrados(), diaria = Number(cfg.diaria) || 0, hojeD = new Date(), hojeS = iso(hojeD);
+  $("hoje").innerHTML = !cfg.inicio ? "Cobrança diária ainda não iniciada"
+    : (util(hojeD) && hojeS >= cfg.inicio) ? `<span class="coin"></span><span>Hoje cada um paga <b>${fmt(diaria)}</b></span>`
+    : hojeS < cfg.inicio ? `Cobrança começa em ${br(cfg.inicio)}` : "Hoje não há cobrança (fim de semana)";
+
+  const rows = NOMES.map((n, i) => {
+    const p = soma(ativos.filter(m => m.nome === n && m.tipo === "deposito"));
+    const t = soma(ativos.filter(m => m.nome === n && m.tipo === "retirada"));
+    const pago = soma(ativos.filter(m => m.nome === n && m.tipo === "deposito" && cfg.inicio && m.data >= cfg.inicio));
+    return { n, i, p, t, net: p - t, saldo: pago - dias * diaria, pago };
+  });
+  const max = Math.max(1, ...rows.map(r => r.net));
+  const chip = r => !cfg.inicio ? "" : r.saldo < 0 ? `<span class="chip bad">deve ${fmt(-r.saldo)}</span>`
+    : r.saldo === 0 ? `<span class="chip good">em dia</span>` : `<span class="chip good">adiantado ${diaria ? Math.floor(r.saldo / diaria) + " dias" : fmt(r.saldo)}</span>`;
+
+  $("pessoas").innerHTML = rows.map(r => `
+    <div class="pp" style="--c:${CORES[r.i]}">${av(r.n)}
+      <div><b>${esc(r.n)}</b><small>pôs ${fmt(r.p)} · tirou ${fmt(r.t)}</small><div class="bar"><i style="width:${Math.max(0, r.net / max * 100)}%"></i></div></div>
+      <div class="r"><b>${fmt(r.net)}</b><br>${chip(r)}</div>
+    </div>`).join("");
+
+  $("cobInfo").textContent = cfg.inicio ? `${fmt(diaria)} por dia, de segunda a sexta, desde ${br(cfg.inicio)}.` : "O tesoureiro ainda não definiu o início da cobrança.";
+  $("saldos").innerHTML = cfg.inicio ? rows.map(r => `
+    <div class="it">${av(r.n)}<div><b>${esc(r.n)}</b><small>pagou ${fmt(r.pago)} · devia ${fmt(dias * diaria)}</small></div><div class="v ${r.saldo < 0 ? "neg" : "pos"}">${r.saldo < 0 ? "−" : r.saldo > 0 ? "+" : ""}${fmt(Math.abs(r.saldo))}</div></div>`).join("") : "";
+
+  const y = mes.getFullYear(), m = mes.getMonth();
+  $("mTitulo").textContent = mes.toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+  let h = ["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"].map(x => `<div class="h">${x}</div>`).join("");
+  h += '<div class="d v"></div>'.repeat((mes.getDay() + 6) % 7);
+  for (let i = 1, f = new Date(y, m + 1, 0).getDate(); i <= f; i++) {
+    const d = new Date(y, m, i), s = iso(d), due = cfg.inicio && util(d) && s >= cfg.inicio;
+    h += `<div class="d${util(d) ? "" : " we"}${due ? " due" : ""}${s === hojeS ? " hj" : ""}">${i}${due ? '<span class="coin s"></span>' : ""}</div>`;
+  }
+  $("cal").innerHTML = h;
+
+  $("hist").innerHTML = movs.length ? movs.map(e => `
+    <div class="it ${e.anulado ? "cut" : ""}">${av(e.nome)}
+      <div><b>${esc(e.nome)} ${e.tipo === "deposito" ? "pôs" : "tirou"}</b><small>${br(e.data)}${e.nota ? " · " + esc(e.nota) : ""}${e.anulado ? " · anulado" : ""}</small></div>
+      <div class="v ${e.tipo === "deposito" ? "pos" : "neg"}">${e.tipo === "deposito" ? "+" : "−"}${fmt(e.valor)}${logado && !e.anulado ? `<button class="x" data-id="${e.id}" title="Anular" aria-label="Anular">✕</button>` : ""}</div>
+    </div>`).join("") : '<p class="empty">Ainda sem movimentos.</p>';
+
+  $("registo").innerHTML = logs.length ? logs.slice(0, 40).map(l => `
+    <div class="it" style="grid-template-columns:1fr auto"><span>${esc(l.texto)}</span><small>${l.criadoEm?.toDate ? l.criadoEm.toDate().toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" }) : ""}</small></div>`).join("") : '<p class="empty">Nada ainda.</p>';
+
+  $("btnImport").classList.toggle("hide", !(logado && movs.length === 0));
+}
+
+onSnapshot(query(collection(db, "movs"), orderBy("data", "desc")), s => { movs = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
+onSnapshot(query(collection(db, "registo"), orderBy("criadoEm", "desc")), s => { logs = s.docs.map(d => d.data()); render(); });
+onSnapshot(doc(db, "config", "cobranca"), s => {
+  if (s.exists()) cfg = s.data();
+  $("inicio").value = cfg.inicio || ""; $("diaria").value = cfg.diaria ?? 10;
+  render();
+});
+
+onAuthStateChanged(auth, u => {
+  logado = !!u;
+  $("btnLogin").classList.toggle("hide", logado);
+  $("btnAdmin").classList.toggle("hide", !logado);
+  $("btnSair").classList.toggle("hide", !logado);
+  if (logado) $("dlgLogin").close();
+  render();
+});
+
+// navegação
+document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tabbar button,.tab").forEach(x => x.classList.remove("on"));
+  b.classList.add("on"); $(b.dataset.t).classList.add("on"); scrollTo(0, 0);
+});
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
+  ["addForm", "cfgForm"].forEach(f => $(f).classList.toggle("hide", f !== b.dataset.f));
+});
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d || e.target.hasAttribute("data-close")) d.close(); });
+});
+$("btnLogin").onclick = () => $("dlgLogin").showModal();
+$("btnAdmin").onclick = () => $("dlgAdmin").showModal();
+$("btnSair").onclick = () => signOut(auth);
+$("mPrev").onclick = () => { mes.setMonth(mes.getMonth() - 1); render(); };
+$("mNext").onclick = () => { mes.setMonth(mes.getMonth() + 1); render(); };
+
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("loginErr").textContent = "";
+  try { await signInWithEmailAndPassword(auth, $("email").value.trim().toLowerCase() + "@poupanca.app", $("senha").value); $("senha").value = ""; }
+  catch { $("loginErr").textContent = "Usuário ou senha incorretos."; }
+};
+
+$("addForm").onsubmit = async e => {
+  e.preventDefault();
+  const nome = $("nome").value, tipo = $("tipo").value, valor = Number($("valor").value), data = $("data").value;
+  try {
+    await addDoc(collection(db, "movs"), { nome, tipo, valor, data, nota: $("nota").value.trim(), anulado: false, criadoEm: serverTimestamp() });
+    await reg(`${nome} ${tipo === "deposito" ? "depositou" : "retirou"} ${fmt(valor)} (data ${br(data)})`);
+    $("valor").value = ""; $("nota").value = ""; $("dlgAdmin").close();
+  } catch { alert("Não foi possível guardar. Verifique se a sessão está iniciada."); }
+};
+
+$("cfgForm").onsubmit = async e => {
+  e.preventDefault();
+  const inicio = $("inicio").value, diaria = Number($("diaria").value);
+  try {
+    await setDoc(doc(db, "config", "cobranca"), { inicio, diaria });
+    await reg(`Cobrança definida: ${fmt(diaria)} por dia útil, a começar em ${br(inicio)}`);
+    $("dlgAdmin").close();
+  } catch { alert("Não foi possível guardar a cobrança."); }
+};
+
+$("hist").onclick = async e => {
+  const id = e.target.dataset.id; if (!id) return;
+  const m = movs.find(x => x.id === id);
+  if (!m || !confirm(`Anular: ${m.nome} ${m.tipo === "deposito" ? "pôs" : "tirou"} ${fmt(m.valor)}?`)) return;
+  try {
+    await updateDoc(doc(db, "movs", id), { anulado: true });
+    await reg(`Anulado: ${m.nome} ${m.tipo === "deposito" ? "depositou" : "retirou"} ${fmt(m.valor)} (${br(m.data)})`);
+  } catch { alert("Não foi possível anular."); }
+};
+
+$("btnImport").onclick = async () => {
+  if (!confirm("Carregar os 13 depósitos do histórico? Faça isto só uma vez.")) return;
+  try {
+    for (const [data, nome, valor] of HIST)
+      await addDoc(collection(db, "movs"), { nome, tipo: "deposito", valor, data, nota: "Histórico inicial", anulado: false, criadoEm: serverTimestamp() });
+    await reg("Histórico inicial carregado (5 pagamentos, total 1.310 MT)");
+    $("dlgAdmin").close();
+  } catch { alert("Erro ao carregar o histórico."); }
+};
+</script>
+</body>
+</html>
