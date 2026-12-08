@@ -68,7 +68,8 @@ h2{font-size:1.05rem;font-weight:800;margin-bottom:8px}
  .tabbar{display:none}
  .tab{display:block}
  .grid{grid-template-columns:5fr 7fr;align-items:start}
- #tResumo{grid-row:1/3}
+ #tResumo{grid-row:span 2}
+ #tAdmin{grid-column:1/-1}
  #tResumo{position:sticky;top:20px}
 }
 dialog{border:0;border-radius:24px;padding:22px;width:min(460px,calc(100% - 24px));background:var(--card);color:var(--ink);margin:auto}
@@ -85,20 +86,73 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
 .seg button.on{background:var(--card);color:var(--ink)}
 .err{color:var(--bad);font-size:.9rem;min-height:1.2em}
 .hide{display:none!important}
+h3{font-size:.95rem;margin-bottom:10px}
+.banner{display:none;background:var(--gold);color:#241a00;font-weight:700;font-size:.9rem;padding:9px 16px;text-align:center}
+body.adm .banner{display:block}
+body.adm .hero{background:#1b1e3d;box-shadow:inset 0 0 0 2px var(--gold)}
+.role{padding:6px 12px;border-radius:99px;background:var(--gold);color:#241a00;font-weight:700;font-size:.85rem}
+.admcard{border:2px solid var(--gold)}
+.admgrid{display:grid;gap:24px}
+@media (min-width:900px){.admgrid{grid-template-columns:1fr 1fr}}
+.perigo{margin-top:18px;padding:14px;border-radius:14px;border:1px dashed var(--bad)}
+.btn.bad{color:var(--bad);border-color:var(--bad)}
 </style>
 </head>
 <body>
+<div class="banner" id="banner"></div>
 <div class="wrap">
   <div class="top">
     <div class="brand"><span class="coin"></span>Poupança do grupo</div>
     <div class="acts">
+      <span class="role hide" id="role"></span>
       <button class="btn" id="btnLogin">Entrar</button>
-      <button class="btn p hide" id="btnAdmin">Registar</button>
       <button class="btn hide" id="btnSair">Sair</button>
     </div>
   </div>
 
   <div class="grid">
+    <section class="tab hide" id="tAdmin">
+      <div class="card admcard">
+        <h2>Painel do administrador</h2>
+        <p class="empty" style="padding:0 0 14px">Esta área só aparece para quem entrou com conta de administrador.</p>
+        <div class="admgrid">
+          <div>
+            <h3>Registar movimento</h3>
+            <form id="addForm">
+              <div class="g2">
+                <div><label for="nome">Quem</label><select id="nome"></select></div>
+                <div><label for="tipo">Tipo</label><select id="tipo"><option value="deposito">Depósito (pôs)</option><option value="retirada">Retirada (tirou)</option></select></div>
+              </div>
+              <div class="g2">
+                <div><label for="valor">Valor</label><input type="number" id="valor" min="0.01" step="0.01" inputmode="decimal" required></div>
+                <div><label for="data">Data</label><input type="date" id="data" required></div>
+              </div>
+              <div><label for="nota">Nota (opcional)</label><input id="nota" maxlength="80"></div>
+              <button class="btn p">Guardar movimento</button>
+            </form>
+          </div>
+          <div>
+            <h3>Cobrança diária</h3>
+            <form id="cfgForm">
+              <div class="g2">
+                <div><label for="inicio">Começa no dia</label><input type="date" id="inicio" required></div>
+                <div><label for="diaria">Valor por dia</label><input type="number" id="diaria" min="0" step="0.01" value="10" required></div>
+              </div>
+              <button class="btn p">Guardar cobrança</button>
+              <button type="button" class="btn bad hide" id="btnRemCob">Remover cobrança</button>
+            </form>
+          </div>
+        </div>
+        <div class="err" id="aviso" style="color:var(--good);margin-top:10px"></div>
+        <button class="btn hide" id="btnImport" style="width:100%;margin-top:6px">Carregar histórico inicial</button>
+        <div class="perigo hide" id="zonaDono">
+          <b>Zona do dono</b>
+          <p class="empty" style="padding:4px 0 10px">Apaga todos os movimentos e remove a cobrança. O registo de alterações fica guardado.</p>
+          <button class="btn bad" id="btnReset">Reiniciar tudo</button>
+        </div>
+      </div>
+    </section>
+
     <section class="tab on" id="tResumo">
       <div class="hero">
         <div class="lbl">Total guardado</div>
@@ -139,6 +193,7 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   <button class="on" data-t="tResumo">Resumo</button>
   <button data-t="tCal">Calendário</button>
   <button data-t="tHist">Histórico</button>
+  <button data-t="tAdmin" id="tabAdmin" class="hide">Admin</button>
 </nav>
 
 <dialog id="dlgLogin">
@@ -151,35 +206,10 @@ input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:
   </form>
 </dialog>
 
-<dialog id="dlgAdmin">
-  <div class="dh"><h2 style="margin:0">Tesoureiro</h2><button data-close aria-label="Fechar">✕</button></div>
-  <div class="seg"><button class="on" data-f="addForm">Movimento</button><button data-f="cfgForm">Cobrança</button></div>
-  <form id="addForm">
-    <div class="g2">
-      <div><label for="nome">Quem</label><select id="nome"></select></div>
-      <div><label for="tipo">Tipo</label><select id="tipo"><option value="deposito">Depósito (pôs)</option><option value="retirada">Retirada (tirou)</option></select></div>
-    </div>
-    <div class="g2">
-      <div><label for="valor">Valor</label><input type="number" id="valor" min="0.01" step="0.01" inputmode="decimal" required></div>
-      <div><label for="data">Data</label><input type="date" id="data" required></div>
-    </div>
-    <div><label for="nota">Nota (opcional)</label><input id="nota" maxlength="80"></div>
-    <button class="btn p">Guardar movimento</button>
-  </form>
-  <form id="cfgForm" class="hide">
-    <div class="g2">
-      <div><label for="inicio">Começa no dia</label><input type="date" id="inicio" required></div>
-      <div><label for="diaria">Valor por dia</label><input type="number" id="diaria" min="0" step="0.01" value="10" required></div>
-    </div>
-    <button class="btn p">Guardar cobrança</button>
-  </form>
-  <button class="btn hide" id="btnImport" style="width:100%;margin-top:14px">Carregar histórico inicial</button>
-</dialog>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeAuth, inMemoryPersistence, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, updateDoc, doc, setDoc, onSnapshot, query, orderBy, serverTimestamp, writeBatch } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 /* ===== CONFIG DO FIREBASE ===== */
 const firebaseConfig = {
@@ -203,7 +233,8 @@ const HIST = [
 ];
 
 const app = initializeApp(firebaseConfig);
-const auth = getAuth(app), db = getFirestore(app);
+// sessão só em memória: ao recarregar a página, é preciso entrar de novo
+const auth = initializeAuth(app, { persistence: inMemoryPersistence }), db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const fmt = n => Number(n || 0).toLocaleString("pt-PT", { maximumFractionDigits: 2 }) + " " + MOEDA;
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -280,22 +311,31 @@ function render() {
     <div class="it" style="grid-template-columns:1fr auto"><span>${esc(l.texto)}</span><small>${l.criadoEm?.toDate ? l.criadoEm.toDate().toLocaleString("pt-PT", { dateStyle: "short", timeStyle: "short" }) : ""}</small></div>`).join("") : '<p class="empty">Nada ainda.</p>';
 
   $("btnImport").classList.toggle("hide", !(logado && movs.length === 0));
+  $("btnRemCob").classList.toggle("hide", !cfg.inicio);
 }
 
 onSnapshot(query(collection(db, "movs"), orderBy("data", "desc")), s => { movs = s.docs.map(d => ({ id: d.id, ...d.data() })); render(); });
 onSnapshot(query(collection(db, "registo"), orderBy("criadoEm", "desc")), s => { logs = s.docs.map(d => d.data()); render(); });
 onSnapshot(doc(db, "config", "cobranca"), s => {
-  if (s.exists()) cfg = s.data();
+  cfg = s.exists() ? { inicio: "", diaria: 10, ...s.data() } : { inicio: "", diaria: 10 };
   $("inicio").value = cfg.inicio || ""; $("diaria").value = cfg.diaria ?? 10;
   render();
 });
 
 onAuthStateChanged(auth, u => {
   logado = !!u;
+  const user = (u?.email || "").split("@")[0];
+  const nome = user === "dono" ? "Dono" : user === "naira" ? "Naira (tesoureira)" : user;
+  document.body.classList.toggle("adm", logado);
+  $("banner").textContent = logado ? `Modo administrador · ${nome} · pode registar, anular e alterar a cobrança` : "";
+  $("role").textContent = nome; $("role").classList.toggle("hide", !logado);
   $("btnLogin").classList.toggle("hide", logado);
-  $("btnAdmin").classList.toggle("hide", !logado);
   $("btnSair").classList.toggle("hide", !logado);
-  if (logado) $("dlgLogin").close();
+  $("tAdmin").classList.toggle("hide", !logado);
+  $("tabAdmin").classList.toggle("hide", !logado);
+  $("zonaDono").classList.toggle("hide", user !== "dono");
+  if (logado) { $("dlgLogin").close(); $("tabAdmin").click(); }
+  else document.querySelector('.tabbar button[data-t="tResumo"]').click();
   render();
 });
 
@@ -304,15 +344,10 @@ document.querySelectorAll(".tabbar button").forEach(b => b.onclick = () => {
   document.querySelectorAll(".tabbar button,.tab").forEach(x => x.classList.remove("on"));
   b.classList.add("on"); $(b.dataset.t).classList.add("on"); scrollTo(0, 0);
 });
-document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
-  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x === b));
-  ["addForm", "cfgForm"].forEach(f => $(f).classList.toggle("hide", f !== b.dataset.f));
-});
 document.querySelectorAll("dialog").forEach(d => {
   d.addEventListener("click", e => { if (e.target === d || e.target.hasAttribute("data-close")) d.close(); });
 });
 $("btnLogin").onclick = () => $("dlgLogin").showModal();
-$("btnAdmin").onclick = () => $("dlgAdmin").showModal();
 $("btnSair").onclick = () => signOut(auth);
 $("mPrev").onclick = () => { mes.setMonth(mes.getMonth() - 1); render(); };
 $("mNext").onclick = () => { mes.setMonth(mes.getMonth() + 1); render(); };
@@ -329,7 +364,7 @@ $("addForm").onsubmit = async e => {
   try {
     await addDoc(collection(db, "movs"), { nome, tipo, valor, data, nota: $("nota").value.trim(), anulado: false, criadoEm: serverTimestamp() });
     await reg(`${nome} ${tipo === "deposito" ? "depositou" : "retirou"} ${fmt(valor)} (data ${br(data)})`);
-    $("valor").value = ""; $("nota").value = ""; $("dlgAdmin").close();
+    $("valor").value = ""; $("nota").value = ""; aviso("Movimento guardado.");
   } catch { alert("Não foi possível guardar. Verifique se a sessão está iniciada."); }
 };
 
@@ -339,7 +374,7 @@ $("cfgForm").onsubmit = async e => {
   try {
     await setDoc(doc(db, "config", "cobranca"), { inicio, diaria });
     await reg(`Cobrança definida: ${fmt(diaria)} por dia útil, a começar em ${br(inicio)}`);
-    $("dlgAdmin").close();
+    aviso("Cobrança guardada.");
   } catch { alert("Não foi possível guardar a cobrança."); }
 };
 
@@ -359,8 +394,35 @@ $("btnImport").onclick = async () => {
     for (const [data, nome, valor] of HIST)
       await addDoc(collection(db, "movs"), { nome, tipo: "deposito", valor, data, nota: "Histórico inicial", anulado: false, criadoEm: serverTimestamp() });
     await reg("Histórico inicial carregado (5 pagamentos, total 1.310 MT)");
-    $("dlgAdmin").close();
+    aviso("Histórico carregado.");
   } catch { alert("Erro ao carregar o histórico."); }
+};
+
+let tAviso;
+function aviso(m) { $("aviso").textContent = m; clearTimeout(tAviso); tAviso = setTimeout(() => $("aviso").textContent = "", 3500); }
+
+$("btnRemCob").onclick = async () => {
+  if (!confirm("Remover a cobrança diária? Ninguém fica a dever até definir um novo início.")) return;
+  try {
+    await setDoc(doc(db, "config", "cobranca"), { inicio: "", diaria: Number(cfg.diaria) || 10 });
+    await reg("Cobrança diária removida");
+    aviso("Cobrança removida.");
+  } catch { alert("Não foi possível remover a cobrança."); }
+};
+
+$("btnReset").onclick = async () => {
+  if (prompt("Isto apaga TODOS os movimentos e remove a cobrança.\nDigite REINICIAR para confirmar:") !== "REINICIAR") return;
+  try {
+    const ids = movs.map(m => m.id);
+    for (let i = 0; i < ids.length; i += 400) {
+      const b = writeBatch(db);
+      ids.slice(i, i + 400).forEach(id => b.delete(doc(db, "movs", id)));
+      await b.commit();
+    }
+    await setDoc(doc(db, "config", "cobranca"), { inicio: "", diaria: 10 });
+    await reg(`Dono reiniciou tudo: ${ids.length} movimentos apagados e cobrança removida`);
+    aviso("Tudo reiniciado.");
+  } catch { alert("Não foi possível reiniciar. Só o dono pode fazer isto."); }
 };
 </script>
 </body>
