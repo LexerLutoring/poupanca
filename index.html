@@ -90,7 +90,8 @@ h3{font-size:.95rem;margin-bottom:10px}
 .banner{display:none;background:var(--gold);color:#241a00;font-weight:700;font-size:.9rem;padding:9px 16px;text-align:center}
 body.adm .banner{display:block}
 body.adm .hero{background:#1b1e3d;box-shadow:inset 0 0 0 2px var(--gold)}
-.role{padding:6px 12px;border-radius:99px;background:var(--gold);color:#241a00;font-weight:700;font-size:.85rem}
+.role{display:flex;flex-direction:column;line-height:1.15;padding:6px 14px;border-radius:14px;background:var(--gold);color:#241a00;text-align:right}
+.role b{font-size:.92rem}.role small{font-size:.72rem;font-weight:600;opacity:.8}
 .admcard{border:2px solid var(--gold)}
 .admgrid{display:grid;gap:24px}
 @media (min-width:900px){.admgrid{grid-template-columns:1fr 1fr}}
@@ -104,7 +105,7 @@ body.adm .hero{background:#1b1e3d;box-shadow:inset 0 0 0 2px var(--gold)}
   <div class="top">
     <div class="brand"><span class="coin"></span>Poupança do grupo</div>
     <div class="acts">
-      <span class="role hide" id="role"></span>
+      <div class="role hide" id="role"><b id="roleNome"></b><small id="roleCargo"></small></div>
       <button class="btn" id="btnLogin">Entrar</button>
       <button class="btn hide" id="btnSair">Sair</button>
     </div>
@@ -187,6 +188,7 @@ body.adm .hero{background:#1b1e3d;box-shadow:inset 0 0 0 2px var(--gold)}
       </div>
     </section>
   </div>
+  <p class="empty" style="text-align:center;margin-top:28px;font-size:.8rem">Versão 3 · 08/12/2026</p>
 </div>
 
 <nav class="tabbar">
@@ -325,10 +327,10 @@ onSnapshot(doc(db, "config", "cobranca"), s => {
 onAuthStateChanged(auth, u => {
   logado = !!u;
   const user = (u?.email || "").split("@")[0];
-  const nome = user === "dono" ? "Dono" : user === "naira" ? "Naira (tesoureira)" : user;
+  const [nome, cargo] = ({ dono: ["Dono", "Administrador"], naira: ["Naira", "Tesoureira"] })[user] || [user, "Administrador"];
   document.body.classList.toggle("adm", logado);
-  $("banner").textContent = logado ? `Modo administrador · ${nome} · pode registar, anular e alterar a cobrança` : "";
-  $("role").textContent = nome; $("role").classList.toggle("hide", !logado);
+  $("banner").textContent = logado ? `Modo administrador · logado como ${nome} (${cargo}) · pode registar, anular e alterar a cobrança` : "";
+  $("roleNome").textContent = nome; $("roleCargo").textContent = cargo; $("role").classList.toggle("hide", !logado);
   $("btnLogin").classList.toggle("hide", logado);
   $("btnSair").classList.toggle("hide", !logado);
   $("tAdmin").classList.toggle("hide", !logado);
